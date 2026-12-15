@@ -62,7 +62,7 @@ Supports start, update, end, deep links, progress and ActivityKit push tokens re
 | --- | --- | --- |
 | Android | API 26+ | Ongoing live notification |
 | iOS | 16.2+ | ActivityKit, WidgetKit, SwiftUI; Live Activity extension `PamLiveActivities`, Dynamic Island |
-| PAM Native | 0.8.0 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
+| PAM Native | 1.57.0 to < 2.0.0 | From `pam-native.plugin.json` (plugin options); PHP 8.5+ |
 
 <a id="requirements"></a>
 ## <picture><img src=".github/assets/icons/shield.svg" width="22" height="22" alt=""></picture> Permissions and requirements
@@ -70,9 +70,23 @@ Supports start, update, end, deep links, progress and ActivityKit push tokens re
 | Platform | Declared by the plugin |
 | --- | --- |
 | Android | `android.permission.POST_NOTIFICATIONS` (request it at runtime on Android 13+) |
-| iOS | ActivityKit Live Activity extension and `ios/AppInfo.plist` |
+| iOS | ActivityKit Live Activity extension and `NSSupportsLiveActivities` (`ios/AppInfo.plist`); `NSSupportsLiveActivitiesFrequentUpdates` only with the `frequentUpdates` option |
 
 Remote ActivityKit updates require APNs token-based delivery from your server. Avoid high-frequency updates unless the displayed value materially changes.
+
+**Frequent updates (option).** iOS budgets high-priority ActivityKit pushes. An app whose activity changes every few seconds (live scores, a ride on the map) asks for a larger budget with `NSSupportsLiveActivitiesFrequentUpdates`. App Review expects that key only from apps that need it, so it is off unless the app turns it on in `pam-native.json`:
+
+```json
+{
+    "plugins": {
+        "liveActivities": {
+            "frequentUpdates": true
+        }
+    }
+}
+```
+
+The user can still turn frequent updates off in Settings; updates then fall back to the default budget.
 
 <a id="what-you-can-build"></a>
 ## <picture><img src=".github/assets/icons/sparkle.svg" width="22" height="22" alt=""></picture> What you can build
