@@ -118,6 +118,42 @@ $test('PAM Native accepts the option and turns it on only when the app asks', st
         }
 });
 
+$test('start(), update() and end() complete with the platform message when they fail', static function () use ($expect): void {
+    // the failure is the platform's message, not a wire map; App::onError() sees
+    // what a callback throws (the render after a dispatch fails here only
+    // because this script boots no app)
+    $errors = [];
+    $listener = Pam\Native\App::onError(static function (mixed $error) use (&$errors): void {
+        if (!$error instanceof LogicException || $error->getMessage() !== 'Pam Native has not been booted.') {
+            $errors[] = $error;
+        }
+    });
+    $activities = new Pam\Native\LiveActivities\LiveActivities();
+    $content = new LiveActivityContent('Order #42');
+    $calls = [
+        static fn (Closure $complete): int => $activities->start('order', $content, $complete),
+        static fn (Closure $complete): int => $activities->update('activity-1', $content, $complete),
+        static fn (Closure $complete): int => $activities->end('activity-1', $content, $complete),
+    ];
+    foreach ($calls as $call) {
+        $answers = [];
+        $request = $call(static function (?string $identifier, ?string $error) use (&$answers): void {
+            $answers[] = [$identifier, $error];
+        });
+        Pam\Native\Internal\Runtime::dispatchModuleResult($request, Pam\Native\ModuleResultStatus::Failure->value, 'Live Activities are disabled.');
+        $expect($answers === [[null, 'Live Activities are disabled.']], 'a failure must complete once with the message: '.json_encode($answers));
+
+        $answers = [];
+        $request = $call(static function (?string $identifier, ?string $error) use (&$answers): void {
+            $answers[] = [$identifier, $error];
+        });
+        Pam\Native\Internal\Runtime::dispatchModuleResult($request, Pam\Native\ModuleResultStatus::Success->value, Pam\Native\Internal\Wire::map(['identifier' => 'activity-1']));
+        $expect($answers === [['activity-1', null]], 'a success must complete with the identifier: '.json_encode($answers));
+    }
+    Pam\Native\App::offError($listener);
+    $expect($errors === [], 'a failed call must not reach App::onError()');
+});
+
 $failures = 0;
 foreach ($tests as $name => $callback) {
     try {
