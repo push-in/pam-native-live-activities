@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `start()`, `update()` and `end()` complete when the platform call fails. The PHP side decoded
+  the failure message as a wire map before looking at the status, so the callback never ran and
+  the app got a "Wire payload is truncated." error instead. A failure now completes with no
+  identifier and the platform's message, as the callback's signature always said.
+
 ## 0.3.0 - 2026-12-15
 
 ### Changed
