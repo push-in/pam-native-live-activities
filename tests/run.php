@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+$packageAutoload = dirname(__DIR__).'/vendor/autoload.php';
+if (is_file($packageAutoload)) {
+    require $packageAutoload;
+}
+
 use Pam\Native\Cli\Project\Project;
 use Pam\Native\LiveActivities\LiveActivityContent;
 
