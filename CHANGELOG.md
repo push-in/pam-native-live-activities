@@ -13,8 +13,7 @@
 
 ### Changed
 
-- `NSSupportsLiveActivitiesFrequentUpdates` is the `frequentUpdates` option, off by default
-  (push-in/pam-team#741). Every app with the plugin declared it; App Review expects it only from apps
+- `NSSupportsLiveActivitiesFrequentUpdates` is the `frequentUpdates` option, off by default. Every app with the plugin declared it; App Review expects it only from apps
   whose activities update every few seconds. Requires PAM Native 1.57.0 or later (plugin options).
 
 ### Upgrading

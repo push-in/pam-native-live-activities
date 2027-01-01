@@ -59,7 +59,7 @@ $plist = static function (string $path) use ($expect): array {
     return $values;
 };
 
-// push-in/pam-team#741 (A7 of #735): every app with the plugin declared
+// Every app with the plugin used to declare
 // NSSupportsLiveActivitiesFrequentUpdates, which App Review expects only from
 // apps that need it (sports scores, rides). It is now an option.
 $test('frequent updates are an option, off by default', static function () use ($expect, $plist): void {
